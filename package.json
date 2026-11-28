@@ -1,0 +1,7 @@
+{
+  "name": "din-web2apk-vercel",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {"dev": "vercel dev"},
+  "dependencies": {}
+}
