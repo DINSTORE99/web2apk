@@ -1,4 +1,6 @@
+
 name: Build Android APK
+
 on:
   workflow_dispatch:
     inputs:
@@ -29,9 +31,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
       - name: Validate inputs and prepare project
         env:
           WEBSITE_URL: ${{ inputs.website_url }}
@@ -42,26 +46,51 @@ jobs:
         run: |
           python3 - <<'PY'
           import os, re, urllib.parse
-          u=urllib.parse.urlparse(os.environ["WEBSITE_URL"])
-          assert u.scheme in ("http","https") and u.netloc, "Invalid URL"
-          assert re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*){1,5}",os.environ["PACKAGE_NAME"]), "Invalid package name"
-          assert re.fullmatch(r"#[0-9a-fA-F]{6}",os.environ["THEME_COLOR"]), "Invalid color"
+
+          u = urllib.parse.urlparse(os.environ["WEBSITE_URL"])
+          assert u.scheme in ("http", "https") and u.netloc, "Invalid URL"
+
+          assert re.fullmatch(
+              r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*){1,5}",
+              os.environ["PACKAGE_NAME"]
+          ), "Invalid package name"
+
+          assert re.fullmatch(
+              r"#[0-9a-fA-F]{6}",
+              os.environ["THEME_COLOR"]
+          ), "Invalid color"
           PY
-          python3 scripts/configure.py "$WEBSITE_URL" "$APP_NAME" "$PACKAGE_NAME" "$THEME_COLOR" "$FULLSCREEN"
+
+          python3 scripts/configure.py \
+            "$WEBSITE_URL" \
+            "$APP_NAME" \
+            "$PACKAGE_NAME" \
+            "$THEME_COLOR" \
+            "$FULLSCREEN"
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+
       - name: Build debug APK
         working-directory: android-build
         run: gradle --no-daemon assembleDebug
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
