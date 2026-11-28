@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f"><title>DIN WEB2APK</title><link rel="stylesheet" href="/style.css">
+</head><body><div class="shell">
+<header><div class="brand"><div class="logo">D</div><div><b>DIN WEB2APK</b><small>WEBSITE TO ANDROID APP</small></div></div><span class="status">● GITHUB BUILDER</span></header>
+<main><section class="hero"><div class="eyebrow">ANDROID APP GENERATOR</div><h1>Ubah website jadi<br><span>aplikasi Android.</span></h1><p>Isi detail aplikasi, lalu kirim proses build ke GitHub Actions.</p></section>
+<form id="form" class="panel">
+<div class="section-title"><span>01</span><div><b>Website kamu</b><small>Alamat website yang akan dibuka di aplikasi</small></div></div>
+<label>URL WEBSITE</label><input name="url" type="url" placeholder="https://contohwebsite.com" required>
+<div class="grid"><div><label>NAMA APLIKASI</label><input name="appName" maxlength="40" value="Aplikasi Saya" required></div><div><label>PACKAGE NAME</label><input name="packageName" value="id.din.aplikasi" required></div></div>
+<div class="section-title second"><span>02</span><div><b>Tampilan aplikasi</b><small>Atur warna dan mode layar</small></div></div>
+<div class="grid"><div><label>WARNA TEMA</label><div class="color-wrap"><input name="theme" type="color" value="#16a34a"><small>Warna aksen</small></div></div><div class="check-card"><label class="toggle"><input type="checkbox" name="fullscreen" checked><span class="switch"></span><span><b>Mode fullscreen</b><small>Sembunyikan status bar</small></span></label></div></div>
+<button id="submit" type="submit"><span>Mulai Build APK</span><strong>↗</strong></button>
+<p class="note">Build berjalan di GitHub Actions. Setelah dikirim, buka halaman Actions untuk melihat status dan mengunduh artifact APK.</p>
+<div id="message" role="status"></div><a id="actions" target="_blank" rel="noopener" hidden>Buka GitHub Actions ↗</a>
+</form><footer>© 2026 DIN WEB2APK · Powered by GitHub Actions + Vercel</footer></main></div><script src="/app.js"></script></body></html>
