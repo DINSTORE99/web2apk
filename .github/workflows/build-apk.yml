@@ -1,0 +1,71 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+    inputs:
+      website_url:
+        description: "Website URL"
+        required: true
+        type: string
+      app_name:
+        description: "Nama aplikasi"
+        required: true
+        type: string
+      package_name:
+        description: "Package name"
+        required: true
+        type: string
+      theme_color:
+        description: "Warna tema"
+        required: true
+        type: string
+      fullscreen:
+        description: "Fullscreen"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Validate inputs and prepare project
+        env:
+          WEBSITE_URL: ${{ inputs.website_url }}
+          APP_NAME: ${{ inputs.app_name }}
+          PACKAGE_NAME: ${{ inputs.package_name }}
+          THEME_COLOR: ${{ inputs.theme_color }}
+          FULLSCREEN: ${{ inputs.fullscreen }}
+        run: |
+          python3 - <<'PY'
+          import os, re, urllib.parse
+          u=urllib.parse.urlparse(os.environ["WEBSITE_URL"])
+          assert u.scheme in ("http","https") and u.netloc, "Invalid URL"
+          assert re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*){1,5}",os.environ["PACKAGE_NAME"]), "Invalid package name"
+          assert re.fullmatch(r"#[0-9a-fA-F]{6}",os.environ["THEME_COLOR"]), "Invalid color"
+          PY
+          python3 scripts/configure.py "$WEBSITE_URL" "$APP_NAME" "$PACKAGE_NAME" "$THEME_COLOR" "$FULLSCREEN"
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Build debug APK
+        working-directory: android-build
+        run: gradle --no-daemon assembleDebug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: din-web2apk-${{ github.run_number }}
+          path: android-build/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
