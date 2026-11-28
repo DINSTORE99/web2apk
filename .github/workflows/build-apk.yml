@@ -8,18 +8,22 @@ on:
         description: "Website URL"
         required: true
         type: string
+
       app_name:
         description: "Nama aplikasi"
         required: true
         type: string
+
       package_name:
         description: "Package name"
         required: true
         type: string
+
       theme_color:
         description: "Warna tema"
         required: true
         type: string
+
       fullscreen:
         description: "Fullscreen"
         required: true
@@ -45,9 +49,12 @@ jobs:
           FULLSCREEN: ${{ inputs.fullscreen }}
         run: |
           python3 - <<'PY'
-          import os, re, urllib.parse
+          import os
+          import re
+          import urllib.parse
 
           u = urllib.parse.urlparse(os.environ["WEBSITE_URL"])
+
           assert u.scheme in ("http", "https") and u.netloc, "Invalid URL"
 
           assert re.fullmatch(
@@ -59,6 +66,8 @@ jobs:
               r"#[0-9a-fA-F]{6}",
               os.environ["THEME_COLOR"]
           ), "Invalid color"
+
+          print("Input validation successful")
           PY
 
           python3 scripts/configure.py \
@@ -77,15 +86,22 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
+          packages: ''
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+
+      - name: Check Android project
+        run: |
+          test -f android-build/settings.gradle || test -f android-build/settings.gradle.kts
+          test -f android-build/app/build.gradle || test -f android-build/app/build.gradle.kts
+          echo "Android project files found"
 
       - name: Build debug APK
         working-directory: android-build
